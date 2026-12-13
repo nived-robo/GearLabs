@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEARLAB | Explore Gears</title>
+<style>
+
+
+:root{--bg:#f3f6f8;--panel:#ffffff;--panel2:#edf3f6;--line:#d5e0e7;--txt:#172735;--muted:#526777;--cyan:#087f91;--blue:#3569b5;--gold:#9a5b13;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#dceef2 0,transparent 36%),var(--bg);color:var(--txt);font:15px/1.65 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:15px clamp(16px,5vw,70px);display:flex;justify-content:space-between;align-items:center}.logo{font-weight:950;letter-spacing:.16em}.logo b{color:var(--cyan)}header small{color:var(--muted);letter-spacing:.12em}
+main{max-width:1300px;margin:auto;padding:35px clamp(16px,5vw,70px) 80px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.05em;margin:12px 0}h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.03em;margin:0 0 10px}h3{font-size:19px;margin:0 0 8px}p{color:var(--muted);margin:8px 0 14px}.intro{font-size:18px;max-width:850px}.section{margin-top:62px;scroll-margin-top:90px}.sectionhead{display:flex;gap:18px;align-items:flex-start;margin-bottom:20px}.sectionnum{font-size:12px;color:var(--cyan);border:1px solid #35717b;border-radius:8px;padding:7px 10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:linear-gradient(145deg,#ffffff,#f8fbfc);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0}.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.formula{font:600 20px ui-monospace,monospace;color:#075d6a;background:#e9f5f7;border:1px solid #c2dfe4;border-radius:9px;padding:12px;margin:12px 0;overflow-wrap:anywhere}.callout{border-left:3px solid var(--gold);padding:11px 14px;background:#fff6e9;color:#68420f;border-radius:5px;margin:14px 0;font-size:13px}
+label{display:block;color:#bacbd8;font-size:13px;margin:12px 0 5px}input[type=range]{width:100%;accent-color:var(--cyan)}input[type=number],select{width:100%;padding:10px;border-radius:8px;background:#ffffff;color:var(--txt);border:1px solid #b8cbd6}button{border:1px solid #3a596b;background:#1a3040;color:var(--txt);padding:9px 13px;border-radius:8px;cursor:pointer}button:hover,button.active{border-color:var(--cyan);background:#17404a}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#f1f6f8;border:1px solid #d6e2e8;border-radius:10px;padding:12px}.metric strong{display:block;font-size:25px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+canvas,svg.visual{width:100%;display:block;background:radial-gradient(circle,#f5fbfc,#e7f0f4 75%);border:1px solid #cbdbe3;border-radius:12px}
+canvas{height:260px}.visual{height:270px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{border-radius:99px}
+.geartype{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7fafb;margin:8px 0;cursor:pointer}.geartype.active{border-color:var(--cyan);background:#e7f5f7}.geartype .symbol{width:64px;height:64px;flex:none;border-radius:8px;background:#e5f0f4;display:grid;place-items:center;font-size:28px;color:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--cyan);font-weight:700}
+.step{display:flex;gap:12px;margin:12px 0}.step b{color:var(--cyan);font:700 13px ui-monospace;background:#102a34;padding:5px 8px;border-radius:6px;height:max-content}
+.gear-builder{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stage{border:1px solid var(--line);border-radius:10px;padding:13px;background:#f7fafb}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:#607687;font-size:12px}
+@media(max-width:780px){.s8,.s7,.s6,.s5,.s4{grid-column:span 12}.gear-builder{grid-template-columns:1fr}header small{display:none}}
+
+/* LIGHT ENGINEERING WORKBENCH THEME */
+:root{
+ --bg:#f2f6f8;--panel:#ffffff;--panel2:#eaf1f5;--line:#d1dee6;
+ --txt:#142433;--muted:#536879;--cyan:#087f91;--blue:#315f9f;
+ --gold:#9a5b08;--green:#16794b;
+}
+body{background:radial-gradient(ellipse at 80% -10%,#d6eef2 0,transparent 38%),var(--bg);color:var(--txt)}
+header{background:#f8fbfddd;border-bottom-color:var(--line)}
+.logo b,.eyebrow,.sectionnum{color:#087f91}
+.card{background:linear-gradient(145deg,#ffffff,#f7fafc);border-color:var(--line);box-shadow:0 5px 18px #1732470b}
+p{color:#536879}
+.small,.muted{color:#607587}
+.formula{color:#075e6b;background:#eaf5f7;border-color:#c6dfe5}
+.callout{border-left-color:#c28a35;background:#fff7e9;color:#694719}
+label{color:#334d60}
+input[type=number],select{background:#fff;color:#142433;border-color:#c4d4df}
+input[type=range]{accent-color:#087f91}
+button{background:#e9f2f6;color:#173246;border-color:#b9ccd8}
+button:hover,button.active{border-color:#087f91;background:#dff2f4}
+.metric,.stage,.geartype{background:#f1f6f8;border-color:#d2e0e7}
+.geartype.active{background:#e2f3f5;border-color:#087f91}
+.geartype .symbol{background:#e0eff3;color:#087f91}
+canvas,svg.visual{background:radial-gradient(circle,#edf5f8,#e5eef3 75%);border-color:#c8d9e2}
+.metric strong{color:#142f42}
+td,th{border-bottom-color:#d7e2e8}
+th{color:#087f91}
+footer{border-top-color:#d1dee6;color:#607587}
+header small{color:#607587}
+
+
+
+/* Gearbox internals layout */
+.component-grid{margin-top:12px}
+.component-grid .card{grid-column:span 4;background:#f7fafc;padding:16px}
+.component-grid .card:nth-last-child(-n+2){grid-column:span 6}
+.step p{margin-bottom:4px}
+@media(max-width:780px){.component-grid .card,.component-grid .card:nth-last-child(-n+2){grid-column:span 12}}
+
+/* GEARLAB v0.4: clearer, more visible engineering illustrations */
+svg.visual{height:300px;overflow:visible}
+#pairSvg{height:300px}
+.geartype .symbol svg{width:58px;height:58px;display:block}
+.live-conclusion{font-size:13px;line-height:1.55}
+.step strong{color:#19384b}
+.step p{color:#536879}
+
+
+/* Full-width comparison table */
+#types .table-wrap{width:100%;max-width:none;overflow-x:auto}
+#types .compare-card{grid-column:1 / -1!important;width:100%;max-width:none}
+#types .compare-card table{width:100%;table-layout:fixed}
+#types .compare-card th,#types .compare-card td{overflow-wrap:anywhere;vertical-align:top}
+
+</style>
+<style>
+.gearbox3d-wrap{grid-column:1/-1;width:100%;display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px;align-items:stretch}
+.gearbox3d-stage{position:relative;min-height:470px;background:radial-gradient(ellipse at 50% 42%,#263c4c,#101d2a 78%);border-radius:16px;overflow:hidden}
+#compound3d{width:100%;height:470px;display:block;touch-action:none;cursor:grab}
+#compound3d:active{cursor:grabbing}
+.gearbox3d-hint{position:absolute;top:14px;left:16px;color:#dce8ef;font-size:11px;letter-spacing:.1em;font-weight:700;pointer-events:none}
+.gearbox3d-controls{position:absolute;bottom:14px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px}
+.gearbox3d-controls .tab{background:#ffffffeb;color:#1c3342;border:1px solid #b8c9d2}
+.gearbox3d-controls .tab.active{background:#c7f1ec;border-color:#3a9f99}
+.gearbox3d-key{display:flex;flex-direction:column;gap:12px;padding:18px;background:var(--card,#f5f8fa);border:1px solid var(--line,#d9e3e9);border-radius:14px}
+.gearbox3d-key>div{display:flex;align-items:flex-start;gap:10px}
+.gearbox3d-key strong,.gearbox3d-key small{display:block}
+.gearbox3d-key strong{font-size:13px}
+.gearbox3d-key small{font-size:11px;opacity:.72;margin-top:3px;line-height:1.4}
+.gear-dot{width:13px;height:13px;border-radius:50%;flex:0 0 13px;margin-top:2px}
+.gear-dot.teal{background:#18a6a7}.gear-dot.blue{background:#628dc9}
+.gearbox3d-note{grid-column:1/-1;font-size:13px;line-height:1.55;margin:0}
+@media(max-width:760px){.gearbox3d-wrap{grid-template-columns:1fr}.gearbox3d-stage{min-height:390px}#compound3d{height:390px}}
+</style>
+<style>.gl-nav{display:flex;gap:7px;flex-wrap:wrap;padding:10px clamp(16px,5vw,70px);border-bottom:1px solid var(--line);background:#edf3f6;position:relative;z-index:30}.gl-nav a{font-size:12px;text-decoration:none;color:#526777;padding:7px 11px;border:1px solid transparent;border-radius:8px}.gl-nav a:hover,.gl-nav a.active{color:#087f91;border-color:#9ccbd1;background:#e1f2f4}</style></head>
+<body>
+<header><div class="logo">GEAR<b>LAB</b></div><small>MECHANICAL SYSTEMS · MODULE 01 &nbsp; <a href="02-build-a-gearbox.html" style="color:#087f91;text-decoration:none;font-weight:800">02 · BUILD A GEARBOX →</a></small></header><nav class="gl-nav" aria-label="Main navigation"><a href="index.html">Home</a><a class="active" href="01-explore-gears.html">01 Explore</a><a href="02-build-a-gearbox.html">02 Gearbox</a><a href="05-challenges.html">03 Challenges</a></nav>
+<main>
+<div class="eyebrow">THE MECHANICS PLAYGROUND / 01</div>
+<h1>Explore <span style="color:var(--cyan)">gears.</span></h1>
+<p class="intro">Gears are more than toothed wheels. They are a way of controlling how motion and force move through a machine. Learn the principles, experiment with mechanisms, and then use those principles to design a gearbox.</p><p class="small">This module builds from first principles: torque and power → gear ratios → gear families → compound gearboxes → real engineering applications.</p>
+<div class="callout">How to use this module: read a concept, change the controls, observe the result, and try to explain why it happened. The simulations use simplified engineering models and state their assumptions.</div>
+
+<section class="section" id="torque">
+<div class="sectionhead"><div class="sectionnum">01</div><div><h2>Torque, speed and power</h2><p>Before designing gears, understand the three quantities that describe rotating machinery.</p></div></div>
+<div class="grid">
+<div class="card s6"><h3>Torque: the turning effect</h3>
+<p>Torque describes how strongly a force tries to rotate an object around an axis. Imagine using a spanner to turn a tight bolt. Pushing farther from the bolt gives you a longer lever arm, so the same force creates more torque.</p>
+<p><b>Why it matters:</b> a motor's torque determines how much turning effort it can apply to a load. A robot wheel needs enough torque to accelerate the robot, overcome rolling resistance and climb a slope. If the required torque is greater than the drivetrain can deliver, the robot may slow down or stall.</p>
+<p>Torque is not the same as force. Force is a push or pull measured in newtons; torque is the rotational effect of that force and is measured in newton-metres. The direction and point of application matter: a force aimed directly toward the pivot creates no turning effect.</p>
+<div class="formula">τ = r × F × sin(θ)</div>
+<p>Here, <b>τ</b> is torque in newton-metres (N·m), <b>r</b> is the distance from the axis in metres, <b>F</b> is force in newtons, and θ is the angle between the lever arm and force. At 90°, the turning effect is greatest.</p>
+<svg class="visual" viewBox="0 0 500 255" aria-label="Lever arm torque illustration">
+<circle cx="90" cy="135" r="18" fill="#5ce1ed"/><path d="M90 135 L360 135" stroke="#d9e8f2" stroke-width="9" stroke-linecap="round"/><path d="M360 135 L360 55" stroke="#b87525" stroke-width="5"/><path d="M350 68 L360 50 L370 68" fill="none" stroke="#b87525" stroke-width="4"/><path d="M90 165 L360 165" stroke="#07879a" stroke-width="2" stroke-dasharray="5 5"/><text x="225" y="190" fill="#5ce1ed" text-anchor="middle" font-size="14">Lever arm r</text><text x="380" y="52" fill="#9a5b13" font-size="13">Force F</text><text x="90" y="172" fill="#526b7b" text-anchor="middle" font-size="12">Pivot</text><text x="250" y="225" fill="#526b7b" text-anchor="middle" font-size="12">Illustration: force perpendicular to the lever</text></svg>
+</div>
+<div class="card s6"><h3>Experiment: change the torque</h3><p>Move the point where you apply force, or change the force itself. Keep the force perpendicular to the lever for this experiment.</p>
+<label>Applied force: <b id="forceVal">20</b> N</label><input id="force" type="range" min="1" max="100" value="20">
+<label>Distance from pivot: <b id="armVal">0.25</b> m</label><input id="arm" type="range" min=".05" max="1" step=".05" value=".25">
+<div class="metric"><span>Calculated torque</span><strong id="torqueVal">5.00 N·m</strong></div>
+<p id="torqueExplain">A 20 N force applied 0.25 m from the pivot creates 5 N·m of torque.</p><div class="callout live-conclusion" id="torqueConclusion">Change the controls to see the live conclusion.</div>
+<div class="callout">Simulation conclusion: torque increases in direct proportion to the perpendicular distance from the pivot and to the applied force. Double either one and torque doubles; double both and torque becomes four times as large. This is why a longer wrench handle makes a tight fastener easier to turn, provided you can apply the same force.</div>
+</div>
+<div class="card s6"><h3>Rotational speed</h3><p>Rotational speed tells you how quickly a shaft completes turns. It is often measured in revolutions per minute (RPM). One revolution is one complete 360-degree turn. A shaft at 1200 RPM completes 1200 turns in one minute, or 20 turns every second.</p>
+<p><b>Why it matters:</b> speed determines how quickly a mechanism moves. A fan needs high rotational speed to move air effectively; a lifting winch usually needs lower output speed so that it can raise a load in a controlled way.</p>
+<div class="formula">ω = RPM × 2π / 60</div>
+<p>Angular speed ω is measured in radians per second. RPM is convenient for motors; radians per second is useful in physics equations.</p>
+<label>Rotational speed: <b id="rpmVal">1200</b> RPM</label><input id="rpm" type="range" min="0" max="6000" step="100" value="1200">
+<div class="metric"><span>Angular speed</span><strong id="omegaVal">125.66 rad/s</strong></div>
+<p id="rpmExplain">The shaft completes 20 revolutions each second.</p>
+</div>
+<div class="card s6"><h3>Power: how quickly work is done</h3><p>Power is the rate of transferring energy. In a rotating shaft, power depends on both torque and angular speed. It tells you how quickly the motor can transfer mechanical energy to the mechanism.</p>
+<p><b>Why it matters:</b> two motors can have the same power but different torque and speed combinations. A gearbox can change that combination, but it cannot make the motor produce more power. In a real gearbox, friction and other losses mean the output power is lower than the input power.</p>
+<div class="formula">P = τ × ω</div>
+<p>Power is measured in watts (W). A motor can deliver high torque at low speed or lower torque at high speed. Gears can exchange speed for torque, but they cannot create power.</p>
+<label>Torque: <b id="powerTorqueVal">1.5</b> N·m</label><input id="powerTorque" type="range" min=".1" max="5" step=".1" value="1.5">
+<div class="metric"><span>Mechanical power at selected speed</span><strong id="powerVal">188.50 W</strong></div>
+<p class="small">This is calculated from the RPM control in the rotational-speed experiment.</p><div class="callout">Simulation conclusion: at a fixed rotational speed, doubling torque doubles mechanical power. At a fixed torque, doubling RPM also doubles power. A gearbox can exchange speed for torque, but after losses it cannot deliver more power than it receives.</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="ratios">
+<div class="sectionhead"><div class="sectionnum">02</div><div><h2>Gear ratios: trading speed for torque</h2><p>A gear pair changes the relationship between input rotation and output rotation. The ratio is determined by the number of teeth, not simply by how large the gears look. For gears with the same tooth size (module or diametral pitch), tooth count is proportional to pitch diameter.</p>
+<p>A reduction ratio greater than 1:1 means the output turns more slowly than the input. A speed-increasing arrangement does the opposite. Always state which gear is the driver and which is the driven gear, because reversing them reverses the ratio.</p></div></div>
+<div class="grid">
+<div class="card s7"><h3>Interactive gear-pair simulation</h3><p>The small gear is the driver. It turns the larger driven gear through their meshing teeth.</p>
+<svg id="pairSvg" class="visual" viewBox="0 0 600 280"><g id="gearA"></g><g id="gearB"></g><text id="driverLabel" x="205" y="258" text-anchor="middle" fill="#526b7b" font-size="13">DRIVER</text><text id="drivenLabel" x="395" y="258" text-anchor="middle" fill="#526b7b" font-size="13">DRIVEN</text></svg>
+<label>Driver teeth: <b id="teethAVal">20</b></label><input id="teethA" type="range" min="12" max="60" value="20">
+<label>Driven teeth: <b id="teethBVal">40</b></label><input id="teethB" type="range" min="12" max="60" value="40">
+<label>Input speed: <b id="inputRPMVal">3000</b> RPM</label><input id="inputRPM" type="range" min="100" max="6000" step="100" value="3000">
+</div>
+<div class="card s5"><h3>Live calculation</h3>
+<div class="metrics"><div class="metric"><span>Reduction ratio</span><strong id="ratioOut">2.00 : 1</strong></div><div class="metric"><span>Output speed</span><strong id="outputRPM">1500 RPM</strong></div><div class="metric"><span>Ideal torque multiplier</span><strong id="torqueMult">2.00×</strong></div><div class="metric"><span>Direction</span><strong id="direction">Opposite</strong></div></div>
+<div class="formula">Gear ratio = driven teeth ÷ driver teeth</div>
+<div class="formula">Output RPM = input RPM ÷ ratio</div>
+<p id="ratioExplain">A 2:1 reduction means the driven gear turns once for every two turns of the driver. In an ideal model, output torque doubles.</p><div class="callout live-conclusion" id="ratioConclusion">Change the tooth counts to see the live conclusion.</div>
+<div class="callout">Simulation conclusion: increasing the driven gear tooth count raises the reduction ratio. The output then turns more slowly, while ideal torque rises by the same factor. The animation shows the direction reversal that happens at one external mesh. Real gears lose energy through friction, deformation and bearing losses, so actual output torque is lower than the ideal estimate.</div>
+</div>
+<div class="card s12"><h3>Why can't gears give you both unlimited speed and torque?</h3><p>For an ideal gearbox, input power equals output power. If the gearbox reduces angular speed, torque rises by the same ratio. In a real gearbox, output power is lower because efficiency is below 100%. The gearbox changes the useful combination of speed and torque; it does not create extra energy.</p><table><tr><th>Design choice</th><th>Output speed</th><th>Output torque</th><th>Useful when...</th></tr><tr><td>Speed increase</td><td>Higher</td><td>Lower</td><td>A mechanism needs rapid motion and has a light load</td></tr><tr><td>1:1 transfer</td><td>Similar</td><td>Similar before losses</td><td>You need to transmit rotation without changing its ratio</td></tr><tr><td>Speed reduction</td><td>Lower</td><td>Higher</td><td>A mechanism needs more turning force at its output</td></tr></table></div>
+</div>
+</section>
+
+<section class="section" id="types">
+<div class="sectionhead"><div class="sectionnum">03</div><div><h2>Types of gears</h2><p>Explore six common gear families. Select any type to see its geometry, shaft arrangement, uses and trade-offs.</p></div></div>
+<div class="type-layout">
+<div class="card type-selector">
+<h3>Choose a gear type</h3>
+<div id="gearTypeList">
+<div class="geartype active" data-type="spur"><div class="symbol"><svg viewBox="0 0 64 64"><circle cx="22" cy="32" r="16" fill="#168b9b" stroke="#075e6b" stroke-width="3"/><circle cx="46" cy="32" r="16" fill="#4d78bd" stroke="#075e6b" stroke-width="3"/><circle cx="22" cy="32" r="5" fill="#fff"/><circle cx="46" cy="32" r="5" fill="#fff"/></svg></div><div><b>Spur gears</b><div class="small">Straight teeth · parallel shafts</div></div></div>
+<div class="geartype" data-type="helical"><div class="symbol"><svg viewBox="0 0 64 64"><circle cx="22" cy="32" r="16" fill="#168b9b" stroke="#075e6b" stroke-width="3"/><circle cx="46" cy="32" r="16" fill="#4d78bd" stroke="#075e6b" stroke-width="3"/><path d="M10 20l17 24M18 17l17 24M34 20l17 24M42 17l12 18" stroke="#e8f7f8" stroke-width="3"/></svg></div><div><b>Helical gears</b><div class="small">Angled teeth · parallel shafts</div></div></div>
+<div class="geartype" data-type="bevel"><div class="symbol"><svg viewBox="0 0 64 64"><path d="M5 49L31 13 31 49Z" fill="#168b9b" stroke="#075e6b" stroke-width="2"/><path d="M31 13L59 49 31 49Z" fill="#4d78bd" stroke="#075e6b" stroke-width="2"/></svg></div><div><b>Bevel gears</b><div class="small">Conical gears · intersecting shafts</div></div></div>
+<div class="geartype" data-type="worm"><div class="symbol"><svg viewBox="0 0 64 64"><rect x="5" y="10" width="47" height="15" rx="7" fill="#168b9b" stroke="#075e6b" stroke-width="2"/><path d="M7 17q6-13 12 0t12 0t12 0t9 0" fill="none" stroke="#e7f7f8" stroke-width="3"/><circle cx="38" cy="43" r="15" fill="#4d78bd" stroke="#075e6b" stroke-width="3"/></svg></div><div><b>Worm and wheel</b><div class="small">Screw-like worm · crossed shafts</div></div></div>
+<div class="geartype" data-type="rack"><div class="symbol"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="14" fill="#168b9b" stroke="#075e6b" stroke-width="3"/><path d="M7 43h50v10H7z" fill="#4d78bd" stroke="#075e6b" stroke-width="2"/><path d="M10 43l5-7 5 7m6 0 5-7 5 7m6 0 5-7 5 7" fill="#83a9e4" stroke="#075e6b" stroke-width="2"/></svg></div><div><b>Rack and pinion</b><div class="small">Rotary ↔ linear motion</div></div></div>
+<div class="geartype" data-type="planetary"><div class="symbol"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#4d78bd" stroke-width="7" stroke-dasharray="3 2"/><circle cx="32" cy="32" r="8" fill="#168b9b" stroke="#075e6b" stroke-width="2"/><circle cx="32" cy="12" r="7" fill="#83a9e4" stroke="#315b9b" stroke-width="2"/><circle cx="49" cy="42" r="7" fill="#83a9e4" stroke="#315b9b" stroke-width="2"/><circle cx="15" cy="42" r="7" fill="#83a9e4" stroke="#315b9b" stroke-width="2"/></svg></div><div><b>Planetary gears</b><div class="small">Sun · planets · internal ring</div></div></div>
+</div>
+</div>
+<div class="card type-detail">
+<div class="eyebrow" id="typeTag">PARALLEL SHAFTS</div>
+<h3 id="typeTitle">Spur gears</h3>
+<svg class="visual" id="typeVisual" viewBox="0 0 600 240" role="img" aria-label="Illustration of selected gear type"></svg>
+<p id="typeDescription">Spur gears have straight teeth parallel to the shaft axis. They are simple, efficient and relatively easy to manufacture. They are commonly used where two parallel shafts need a precise speed relationship.</p>
+<h3>Where are they useful?</h3>
+<p id="typeUse">Clocks, simple gear trains, gear pumps and many industrial mechanisms.</p>
+<h3>Trade-offs</h3>
+<p id="typeTrade">They can be noisier at high speeds because tooth contact begins across the face width more suddenly than with helical gears.</p>
+</div>
+<div class="card s12 compare-card"><h3>Compare the gear families</h3>
+<div class="table-wrap"><table><tr><th>Gear type</th><th>Shaft arrangement / motion</th><th>Main advantage</th><th>Common use</th></tr><tr><td>Spur</td><td>Parallel shafts</td><td>Simple and efficient</td><td>Clocks, gear trains</td></tr><tr><td>Helical</td><td>Usually parallel shafts</td><td>Smoother, quieter engagement</td><td>Vehicle transmissions, industrial drives</td></tr><tr><td>Bevel</td><td>Intersecting shafts</td><td>Changes direction of rotation axis</td><td>Differentials, right-angle drives</td></tr><tr><td>Worm</td><td>Usually perpendicular shafts</td><td>Large reduction in one stage</td><td>Hoists, tuning mechanisms, conveyors</td></tr><tr><td>Rack and pinion</td><td>Rotary ↔ linear</td><td>Converts rotation into straight-line motion</td><td>Steering, machine tools</td></tr><tr><td>Planetary</td><td>Coaxial input/output arrangements</td><td>Compact, load shared across planet gears</td><td>Automatic transmissions, robotics, power tools</td></tr></table></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="gearboxes">
+<div class="sectionhead"><div class="sectionnum">04</div><div><h2>How gearboxes work</h2><p>A gearbox is a complete transmission system, not simply a pair of gears. It takes rotation from an input shaft and delivers it through one or more gear meshes to an output shaft. The arrangement is designed around the speed, torque, direction and space requirements of the machine.</p>
+<p>Follow the power path below. A gearbox trades rotational speed for torque, redirects motion when needed, and supports the loads created by the gear teeth. Each gear mesh and shaft connection has a specific job.</p></div></div>
+<div class="grid">
+<div class="card s6"><h3>Inside a two-stage compound gearbox</h3><div class="gearbox3d-wrap">
+  <div class="gearbox3d-stage">
+    <canvas id="compound3d" aria-label="Interactive 3D model of a two-stage compound gearbox. Drag to orbit, scroll to zoom."></canvas>
+    <div class="gearbox3d-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+    <div class="gearbox3d-controls">
+      <button type="button" id="gear3dPlay" class="tab">Pause rotation</button>
+      <button type="button" id="gear3dReset" class="tab">Reset view</button>
+      <button type="button" id="gear3dStage1" class="tab active">Stage 1</button>
+      <button type="button" id="gear3dStage2" class="tab active">Stage 2</button>
+    </div>
+  </div>
+  <div class="gearbox3d-key">
+    <div><b class="gear-dot teal"></b><span><strong>A · Input gear</strong><small>18 teeth · drives B</small></span></div>
+    <div><b class="gear-dot blue"></b><span><strong>B · First driven gear</strong><small>30 teeth · fixed to intermediate shaft</small></span></div>
+    <div><b class="gear-dot teal"></b><span><strong>C · Second driver</strong><small>14 teeth · same shaft as B</small></span></div>
+    <div><b class="gear-dot blue"></b><span><strong>D · Output gear</strong><small>30 teeth · final output</small></span></div>
+  </div>
+  <p class="gearbox3d-note">B and C are rigidly fixed to one intermediate shaft, so they always rotate together at the same speed and in the same direction. The two gear pairs sit in separate axial planes so both meshes can be seen. Use the buttons to hide either stage and inspect the mechanism.</p>
+</div><p class="small">Conceptual diagram, not to scale. Gear B and C are fixed to the same shaft, so they rotate together at the same RPM.</p></div>
+<div class="card s6"><h3>How power travels through the system</h3>
+<div class="step"><b>1</b><div><strong>Motor</strong><p>The motor supplies rotational speed and torque to the input shaft.</p></div></div>
+<div class="step"><b>2</b><div><strong>First gear mesh</strong><p>Gear A drives B. The speed changes according to their tooth counts, and rotation direction reverses.</p></div></div>
+<div class="step"><b>3</b><div><strong>Compound shaft</strong><p>Gear C is attached to the same shaft as B. They share angular speed; C then drives the next stage.</p></div></div>
+<div class="step"><b>4</b><div><strong>Output shaft</strong><p>Gear D delivers the final speed and torque to the machine.</p></div></div>
+</div>
+<div class="card s12"><h3>What happens at each connection?</h3><div class="grid"><div class="card s4"><h3>At a gear mesh</h3><p>The teeth contact at their pitch surfaces. The driver pushes the driven gear, transferring a tangential force that creates torque. For an external pair, the gears rotate in opposite directions. Their speed ratio is set by their tooth counts.</p></div><div class="card s4"><h3>On a shared shaft</h3><p>Gears B and C are fixed to the same intermediate shaft. They cannot spin independently: they have the same angular speed and direction. B receives power from stage 1; C passes it into stage 2.</p></div><div class="card s4"><h3>At the output</h3><p>The output shaft delivers the gearbox result to the load. With two external meshes, direction reverses twice, so the final output turns in the same direction as the input. Bearings support the shafts and the housing keeps their alignment.</p></div></div><h3>What each part actually does</h3>
+<div class="grid component-grid">
+<div class="card s4"><h3>Gears and gear teeth</h3><p>Teeth push against each other at the contact point. The force has a tangential component that transfers torque and a radial component that pushes the shafts apart. In helical and some other gear types, additional axial forces also act along the shaft.</p></div>
+<div class="card s4"><h3>Shafts and keys</h3><p>A shaft carries gears and transmits torque between components. A key, spline, clamp or integral construction prevents a gear from slipping relative to its shaft. If two gears are fixed to one shaft, they rotate at the same angular speed.</p></div>
+<div class="card s4"><h3>Bearings and housing</h3><p>Bearings support the shafts while allowing rotation. They react to radial and axial loads. The housing holds bearing locations accurately; if the shafts move out of alignment, tooth contact becomes uneven and wear can increase.</p></div>
+<div class="card s6"><h3>Lubrication and heat</h3><p>Oil or grease separates contacting surfaces, reduces wear and helps carry heat away. The correct lubricant and lubrication method depend on speed, load, temperature, gear type and enclosure design. Poor lubrication can quickly damage a gearbox.</p></div>
+<div class="card s6"><h3>Clearance, backlash and alignment</h3><p>Gear teeth need a small designed clearance called backlash. Too little clearance can cause binding as parts warm or flex; too much can cause lost motion, noise and inaccurate positioning. Shaft centre distance, parallelism and mounting accuracy all matter.</p></div>
+</div>
+<div class="callout"><b>Important distinction:</b> a ratio calculation tells you the ideal speed relationship. It does not prove that the gearbox is strong, quiet, cool or safe under load. Real design also checks tooth stress, shaft strength, bearing life, deflection, lubrication, thermal limits and the gearbox mounting.</div>
+<h3>From motor to mechanism: the design sequence</h3>
+<div class="step"><b>1</b><div><strong>Define what the machine needs</strong><p>Estimate required output speed, output torque, duty cycle, direction of rotation and available space. For a robot, include wheel size, robot mass, acceleration and the surface it must drive on.</p></div></div>
+<div class="step"><b>2</b><div><strong>Choose a transmission arrangement</strong><p>Select spur, helical, bevel, worm, rack-and-pinion or planetary gearing based on shaft layout, ratio, noise, efficiency and packaging. A right-angle drive, for example, may need bevel or worm gearing rather than a simple spur pair.</p></div></div>
+<div class="step"><b>3</b><div><strong>Calculate the ratio and shaft speeds</strong><p>For a simple external gear pair, ratio = driven teeth ÷ driver teeth. Output RPM = input RPM ÷ ratio. For multiple stages, multiply the individual stage ratios. Gears fixed to the same shaft have the same RPM.</p></div></div>
+<div class="step"><b>4</b><div><strong>Check torque, power and efficiency</strong><p>For an ideal reduction, torque rises by the ratio. In a real gearbox, estimate output torque using T<sub>out</sub> ≈ T<sub>in</sub> × ratio × efficiency. Output power is lower than input power because of friction and other losses.</p></div></div>
+<div class="step"><b>5</b><div><strong>Make sure the physical design works</strong><p>Check gear module or pitch, centre distances, tooth strength, shaft diameters, bearing support, housing stiffness, clearances and lubrication. A mathematically correct ratio can still describe a gearbox that cannot physically be assembled or survive its load.</p></div></div>
+</div>
+<div class="card s12"><h3>Build a two-stage compound gearbox calculation</h3><p>Set the teeth on each gear. Stage 1's driven gear and stage 2's driver gear share a shaft. The overall reduction is the product of the two stage ratios.</p>
+<div class="gear-builder">
+<div class="stage"><b>Stage 1 · A drives B</b><label>Driver A teeth</label><input id="cA" type="range" min="12" max="80" value="20"><span class="small" id="cAv">20</span><label>Driven B teeth</label><input id="cB" type="range" min="12" max="80" value="40"><span class="small" id="cBv">40</span></div>
+<div class="stage"><b>Stage 2 · C drives D</b><label>Driver C teeth</label><input id="cC" type="range" min="12" max="80" value="20"><span class="small" id="cCv">20</span><label>Driven D teeth</label><input id="cD" type="range" min="12" max="80" value="50"><span class="small" id="cDv">50</span></div>
+</div>
+<label>Motor input speed</label><input id="compoundRPM" type="range" min="100" max="6000" step="100" value="3000"><span class="small" id="compoundRPMv">3000 RPM</span>
+<div class="metrics" style="margin-top:14px"><div class="metric"><span>Stage 1 ratio</span><strong id="stage1Ratio">2.00:1</strong></div><div class="metric"><span>Stage 2 ratio</span><strong id="stage2Ratio">2.50:1</strong></div><div class="metric"><span>Overall reduction</span><strong id="overallRatio">5.00:1</strong></div><div class="metric"><span>Output RPM</span><strong id="compoundOut">600 RPM</strong></div></div>
+<div class="formula">Overall ratio = (B ÷ A) × (D ÷ C)</div><p id="compoundExplain">This gearbox reduces speed by a factor of 5. The output turns at 600 RPM from a 3000 RPM input. Two external meshes reverse direction twice, so output rotation matches the input direction.</p><div class="callout live-conclusion" id="compoundConclusion">Change the stage tooth counts to see the live conclusion.</div>
+<div class="callout">Simulation conclusion: stage ratios multiply, not add. Here, stage 1 changes the speed first; the gear fixed to the same intermediate shaft then drives stage 2. Two external meshes reverse direction twice, so the final output rotates in the same direction as the input. A real gearbox also needs correctly spaced shafts, bearings, lubrication, a rigid housing and gears strong enough for the transmitted load. This calculator teaches the speed relationship; it does not yet verify tooth strength, shaft deflection, bearing loads, centre distance or housing clearances.</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="applications">
+<div class="sectionhead"><div class="sectionnum">05</div><div><h2>Where gearboxes matter</h2><p>Machines rarely need the exact speed and torque a motor naturally provides. Gearboxes adapt the motor to the job.</p></div></div>
+<div class="grid">
+<div class="card s4"><h3>Automotive transmissions</h3><p>Different gears let an engine operate in a useful speed range while the vehicle moves from low-speed, high-force starts to faster cruising.</p></div>
+<div class="card s4"><h3>Robotics</h3><p>Motors often spin too quickly and provide too little output torque for a robot wheel or arm. Gear reductions adapt them to the mechanism.</p></div>
+<div class="card s4"><h3>Wind turbines</h3><p>Some turbine systems use gearboxes to increase the slow rotor speed to a speed suitable for a generator. Direct-drive designs are another approach.</p></div>
+<div class="card s4"><h3>Industrial machinery</h3><p>Conveyors, mixers and machine tools need controlled output speed and torque for their loads and processes.</p></div>
+<div class="card s4"><h3>Clocks and instruments</h3><p>Gear trains transmit motion and establish precise ratios so hands and mechanisms move at predictable rates.</p></div>
+<div class="card s4"><h3>Power tools</h3><p>Gear stages help match a motor to tasks such as drilling, driving fasteners or cutting, where speed and torque requirements differ.</p></div>
+<div class="card s12"><h3>Why are gearboxes so important?</h3><p>They allow a motor to be used across many different jobs. Without suitable transmission, a motor may spin too fast, lack enough output torque, waste energy, or place excessive loads on the mechanism. Gearboxes also help route power between shafts, change motion direction, synchronise components and package a drive system into a practical space.</p>
+<p>For example, a small electric motor may spin at several thousand RPM, while a robot wheel needs a much slower rotation with more torque. A reduction gearbox makes that motor useful for the wheel. In a vehicle, different transmission ratios help the engine operate in a useful range while road speed changes. In an industrial conveyor, a gearbox can reduce motor speed to a controlled belt speed while increasing available output torque.</p>
+<p>The important engineering decision is matching the transmission to the task. A design optimised for top speed may struggle with a heavy load or a ramp; a high-reduction design may have excellent pulling ability but take longer to cover a distance.</p></div>
+</div>
+</section>
+<section class="section" id="check">
+<div class="sectionhead"><div class="sectionnum">06</div><div><h2>Engineering check</h2><p>Test whether you can apply the ideas, not just recognise the vocabulary.</p></div></div>
+<div class="card"><h3 id="question">A 15-tooth driver turns a 45-tooth driven gear. What is the reduction ratio?</h3><div class="tabs" id="answers"><button class="tab" data-answer="a">1:3</button><button class="tab" data-answer="b">3:1</button><button class="tab" data-answer="c">4:1</button></div><p id="feedback" class="muted">Choose an answer to check your understanding.</p><button id="nextQuestion">Next question →</button></div>
+</section>
+<footer>GEARLAB · Explore Gears · Educational engineering model. Gear equations assume compatible, ideal gear geometry unless a simulation explicitly includes losses. This page is the first module of a larger interactive engineering project.</footer>
+</main>
+<script>
+
+
+const $=id=>document.getElementById(id);
+function torqueUpdate(){let f=+$('force').value,r=+$('arm').value,t=f*r;$('forceVal').textContent=f;$('armVal').textContent=r.toFixed(2);$('torqueVal').textContent=t.toFixed(2)+' N·m';$('torqueExplain').textContent=`A ${f} N force applied ${r.toFixed(2)} m from the pivot creates ${t.toFixed(2)} N·m of torque when perpendicular.`;$('torqueConclusion').textContent=`At your current settings, the turning effect is ${t.toFixed(2)} N·m. If you double the force or double the lever length, the torque doubles (provided the force remains perpendicular). This demonstrates why lever length and force both matter in mechanical design.`}
+$('force').oninput=torqueUpdate;$('arm').oninput=torqueUpdate;
+function rpmUpdate(){let rpm=+$('rpm').value,w=rpm*2*Math.PI/60;$('rpmVal').textContent=rpm;$('omegaVal').textContent=w.toFixed(2)+' rad/s';$('rpmExplain').textContent=`The shaft completes ${(rpm/60).toFixed(2)} revolutions each second.`;powerUpdate()}
+function powerUpdate(){let t=+$('powerTorque').value,w=+$('rpm').value*2*Math.PI/60;$('powerTorqueVal').textContent=t.toFixed(1);$('powerVal').textContent=(t*w).toFixed(2)+' W'}
+$('rpm').oninput=rpmUpdate;$('powerTorque').oninput=powerUpdate;
+function gearShape(cx,cy,r,n,phase=0){let p=[],steps=n*8;for(let i=0;i<steps;i++){let a=i*2*Math.PI/steps-Math.PI/2+phase,part=i%8,rr=r*([.88,.88,.99,.99,.99,.99,.88,.88][part]);p.push(`${cx+Math.cos(a)*rr},${cy+Math.sin(a)*rr}`)}return 'M'+p.join('L')+'Z'}
+function drawGear(id,cx,cy,r,n,fill,phase=0){let hub=Math.max(7,r*.16);$(id).innerHTML=`<path d="${gearShape(cx,cy,r,n,phase)}" fill="${fill}" stroke="#075e6b" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="${hub}" fill="#f7fbfc" stroke="#075e6b" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${hub*.38}" fill="#b9cbd5"/>`}
+function updatePair(){let a=+$('teethA').value,b=+$('teethB').value,rpm=+$('inputRPM').value,ratio=b/a,out=rpm/ratio;$('teethAVal').textContent=a;$('teethBVal').textContent=b;$('inputRPMVal').textContent=rpm;$('ratioOut').textContent=ratio.toFixed(2)+' : 1';$('outputRPM').textContent=out.toFixed(0)+' RPM';$('torqueMult').textContent=ratio.toFixed(2)+'×';$('direction').textContent='Opposite';$('ratioExplain').textContent=`The ${b}-tooth driven gear turns ${ratio.toFixed(2)} times more slowly than the ${a}-tooth driver. At ${rpm} RPM input, the ideal output is ${out.toFixed(0)} RPM. Ideal torque is multiplied by ${ratio.toFixed(2)} before losses.`;$('ratioConclusion').textContent=`Your selected pair gives a ${ratio.toFixed(2)}:1 reduction. It changes ${rpm} RPM input into ${out.toFixed(0)} RPM output and ideally multiplies torque by ${ratio.toFixed(2)}. The driven gear turns opposite to the driver. Whether this is a good design depends on the speed and torque your machine actually needs.`;let scale=55/Math.max(a,b),ra=a*scale,rb=b*scale;let pitchA=ra*.90,pitchB=rb*.90;let centre=pitchA+pitchB;let cxA=300-centre/2,cxB=300+centre/2;drawGear('gearA',cxA,125,ra,a,'#168b9b',0);drawGear('gearB',cxB,125,rb,b,'#4d78bd',Math.PI/Math.max(12,b));$('driverLabel').setAttribute('x',cxA);$('drivenLabel').setAttribute('x',cxB)}
+['teethA','teethB','inputRPM'].forEach(id=>$(id).oninput=updatePair);
+const typeInfo={
+spur:['PARALLEL SHAFTS','Spur gears','Straight teeth parallel to the shaft axis. Simple, efficient and relatively easy to manufacture.','Clocks, gear pumps, simple gear trains and industrial mechanisms. They are useful when parallel shafts need a precise ratio and compact, efficient transmission.','Tooth contact begins across the face width relatively suddenly, which can make them noisier at high speed.'],
+helical:['PARALLEL SHAFTS · ANGLED TEETH','Helical gears','Teeth are cut at an angle, so contact builds gradually as the gears rotate. This usually makes operation smoother and quieter than spur gears.','Vehicle transmissions and industrial gearboxes. They are useful for smoother, quieter power transmission, especially at higher speeds.','The angled teeth create axial thrust, so bearings and housing must resist forces along the shaft. Sliding contact can also increase losses.'],
+bevel:['INTERSECTING SHAFTS','Bevel gears','Bevel gears have teeth on cone-shaped pitch surfaces. The two gear axes intersect, commonly at 90°. Straight bevel gears have straight tooth traces; spiral bevel gears have curved teeth for smoother engagement.','Differentials, right-angle drives and hand drills. They are useful when the direction of the drive shaft must change.','Alignment and mounting are important. Their geometry and manufacture are more complex than simple spur gears.'],
+worm:['CROSSED SHAFTS','Worm and wheel','A worm is a screw-shaped gear that meshes with a specially shaped worm wheel on a crossed shaft. The ratio depends on the wheel tooth count and the worm starts; one worm revolution advances the wheel by the number of worm starts.','Lifting mechanisms, conveyors, tuning mechanisms and compact right-angle drives. They are useful when large reduction is needed in a compact arrangement.','Sliding contact can create substantial heat and lower efficiency. Some designs resist back-driving, but this depends on geometry, friction and load; never assume it is self-locking.'],
+rack:['ROTATION TO LINEAR MOTION','Rack and pinion','A circular pinion gear meshes with a straight toothed rack, converting rotation into linear travel or vice versa.','Vehicle steering, linear actuators and machine tools. They are useful when a mechanism needs controlled straight-line movement.','The rack needs guidance and support. Backlash and tooth loading affect positioning accuracy.'],
+planetary:['COAXIAL GEAR SYSTEM','Planetary gears','A sun gear sits at the centre. Planet gears mesh with the sun and the internally toothed ring gear, while a carrier holds the planet shafts. The ratio depends on which of the sun, ring or carrier is held, driven and used as output.','Automatic transmissions, robotics, power tools and compact reducers. They are useful because they can provide high reduction in a compact, coaxial package and share load across planets.','The ratio depends on which member is fixed and which are input/output. The arrangement is more complex to design and assemble.']
+};
+function drawType(type){
+ let info=typeInfo[type];$('typeTag').textContent=info[0];$('typeTitle').textContent=info[1];$('typeDescription').textContent=info[2];$('typeUse').textContent=info[3];$('typeTrade').textContent=info[4];
+ let s=$('typeVisual'),art='';
+ const gear=(cx,cy,r,n,fill,phase=0)=>`<path d="${gearShape(cx,cy,r,n,phase)}" fill="${fill}" stroke="#075e6b" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${Math.max(7,r*.18)}" fill="#f7fbfc" stroke="#075e6b" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="4" fill="#91a7b5"/>`;
+ const shaft=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#7d929f" stroke-width="9" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#cbd8df" stroke-width="3" stroke-linecap="round"/>`;
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" fill="#526b7b" text-anchor="middle" font-size="13">${t}</text>`;
+ if(type==='spur'){
+  art=`${shaft(75,120,525,120)}${gear(220,120,67,24,'url(#tealGear)')}${gear(354,120,67,24,'url(#blueGear)',Math.PI/24)}${label(287,224,'Straight teeth · parallel shafts · external mesh')}${label(220,35,'DRIVER')}${label(354,35,'DRIVEN')}`;
+ }
+ if(type==='helical'){
+  art=`${shaft(75,120,525,120)}${gear(220,120,67,24,'url(#tealGear)')}${gear(354,120,67,24,'url(#blueGear)',Math.PI/24)}
+  <g fill="none" stroke="#d8f1f3" stroke-width="7" stroke-linecap="round" clip-path="url(#clipA)"><path d="M165 58L195 180M180 55L210 180M195 55L225 180M210 55L240 180M225 55L255 180M299 58L329 180M314 55L344 180M329 55L359 180M344 55L374 180M359 55L389 180M374 55L404 180"/></g>
+  <defs><clipPath id="clipA"><circle cx="220" cy="120" r="65"/><circle cx="354" cy="120" r="65"/></clipPath></defs>${label(287,224,'Angled teeth engage progressively · axial thrust is produced')}${label(220,35,'HELICAL DRIVER')}${label(354,35,'HELICAL DRIVEN')}`;
+ }
+ if(type==='bevel'){
+  art=`<path d="M65 190H270" stroke="#7d929f" stroke-width="10"/><path d="M270 190V28" stroke="#7d929f" stroke-width="10"/><path d="M120 190L270 64L270 190Z" fill="url(#tealGear)" stroke="#075e6b" stroke-width="3"/><path d="M270 64L420 190L270 190Z" fill="url(#blueGear)" stroke="#075e6b" stroke-width="3"/><g stroke="#dff2f4" stroke-width="4"><path d="M145 184L270 88M180 190L270 117M220 190L270 151M270 88L395 184M270 117L360 190M270 151L320 190"/></g><circle cx="270" cy="190" r="9" fill="#f7fbfc" stroke="#075e6b" stroke-width="3"/>${label(175,35,'INPUT SHAFT')}${label(430,130,'OUTPUT')}${label(330,245,'Conical pitch surfaces · intersecting axes')}`;
+ }
+ if(type==='worm'){
+  art=`${shaft(70,88,525,88)}<rect x="85" y="60" width="365" height="56" rx="26" fill="#168b9b" stroke="#075e6b" stroke-width="3"/><path d="M92 88 C112 42 132 42 152 88 S192 134 212 88 S252 42 272 88 S312 134 332 88 S372 42 392 88 S432 134 448 88" fill="none" stroke="#d9f3f5" stroke-width="12" stroke-linecap="round"/><g transform="translate(0,5)">${gear(340,190,67,32,'url(#blueGear)',Math.PI/32)}</g><path d="M340 116V128" stroke="#9a5b13" stroke-width="3" stroke-dasharray="4 4"/>${label(260,30,'WORM SCREW')}${label(450,188,'WORM WHEEL')}${label(300,278,'Sliding contact · crossed / usually 90° shaft axes')}`;
+ }
+ if(type==='rack'){
+  art=`${gear(245,112,65,24,'url(#tealGear)')}<rect x="55" y="171" width="490" height="35" rx="4" fill="#315b9b" stroke="#075e6b" stroke-width="2"/><path d="${Array.from({length:19},(_,i)=>`M${58+i*27} 171l13 -18l13 18`).join(' ')}" fill="#83a9e4" stroke="#075e6b" stroke-width="2"/><path d="M85 232H510m-14 -8l14 8l-14 8" stroke="#9a5b13" stroke-width="3" fill="none"/>${label(245,31,'PINION')}${label(300,265,'Rack translates in a straight line as the pinion rotates')}`;
+ }
+ if(type==='planetary'){
+  let ringTeeth=Array.from({length:48},(_,i)=>{let a=i*2*Math.PI/48;let r1=103,r2=(i%2===0?94:100);return `L${300+Math.cos(a)*r2} ${120+Math.sin(a)*r2}`}).join(' ');
+  art=`<circle cx="300" cy="120" r="111" fill="#dbe7f0" stroke="#315b9b" stroke-width="13"/><path d="M${300+Math.cos(0)*100} ${120} ${ringTeeth}Z" fill="#f3f7f9" stroke="#315b9b" stroke-width="2"/><circle cx="300" cy="120" r="42" fill="url(#tealGear)" stroke="#075e6b" stroke-width="3"/>${gear(300,50,27,18,'url(#blueGear)')}${gear(361,155,27,18,'url(#blueGear)',.05)}${gear(239,155,27,18,'url(#blueGear)',.05)}<path d="M300 120L300 50M300 120L361 155M300 120L239 155" stroke="#9a5b13" stroke-width="6" stroke-linecap="round"/><circle cx="300" cy="120" r="8" fill="#9a5b13"/>${label(300,250,'Sun + planet gears + carrier + internal ring gear')}${label(300,270,'All arranged around one common axis')}`;
+ }
+ s.innerHTML=`<defs><linearGradient id="tealGear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48bac3"/><stop offset="1" stop-color="#116b7a"/></linearGradient><linearGradient id="blueGear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bb9e8"/><stop offset="1" stop-color="#315b9b"/></linearGradient></defs>${art}`;
+}
+document.querySelectorAll('.geartype').forEach(el=>el.onclick=()=>{document.querySelectorAll('.geartype').forEach(x=>x.classList.remove('active'));el.classList.add('active');drawType(el.dataset.type)});
+function compound(){let a=+$('cA').value,b=+$('cB').value,c=+$('cC').value,d=+$('cD').value,rpm=+$('compoundRPM').value,r1=b/a,r2=d/c,r=r1*r2,out=rpm/r;$('cAv').textContent=a+' teeth';$('cBv').textContent=b+' teeth';$('cCv').textContent=c+' teeth';$('cDv').textContent=d+' teeth';$('compoundRPMv').textContent=rpm+' RPM';$('stage1Ratio').textContent=r1.toFixed(2)+':1';$('stage2Ratio').textContent=r2.toFixed(2)+':1';$('overallRatio').textContent=r.toFixed(2)+':1';$('compoundOut').textContent=out.toFixed(0)+' RPM';$('compoundExplain').textContent=`Stage 1 reduces speed by ${r1.toFixed(2)}:1. Stage 2 reduces it by another ${r2.toFixed(2)}:1. Multiplying the stage ratios gives ${r.toFixed(2)}:1 overall, so ${rpm} RPM input becomes ${out.toFixed(0)} RPM output. There are two external meshes, so the final direction matches the input.`;$('compoundConclusion').textContent=`Your two-stage design has an overall reduction of ${r.toFixed(2)}:1. The output speed is ${out.toFixed(0)} RPM from ${rpm} RPM input. Each stage multiplies the reduction, and the two external meshes reverse direction twice, so output direction matches input. More stages can achieve larger reductions, but they add friction, parts and alignment challenges.`}
+['cA','cB','cC','cD','compoundRPM'].forEach(id=>$(id).oninput=compound);
+const qs=[['A 15-tooth driver turns a 45-tooth driven gear. What is the reduction ratio?',['1:3','3:1','4:1'],'b','Driven ÷ driver = 45 ÷ 15 = 3. The reduction ratio is 3:1.'],['A 2:1 reduction receives 2400 RPM. What is the ideal output speed?',['1200 RPM','2400 RPM','4800 RPM'],'a','Output speed = input speed ÷ ratio = 2400 ÷ 2 = 1200 RPM.'],['Two external gear meshes are used in a compound gearbox. What is the final direction compared with the input?',['Opposite','Same','It stops'],'b','Each external mesh reverses direction. Two reversals return the output to the original direction.'],['What happens to power in a real gearbox?',['It increases automatically','It stays exactly the same','Some is lost through inefficiency'],'c','Real gearboxes lose some power through friction, heat and other losses. Output power is less than input power.']];
+let qi=0;function showQ(){$('question').textContent=qs[qi][0];$('answers').innerHTML=qs[qi][1].map((v,i)=>`<button class="tab" data-answer="${'abc'[i]}">${v}</button>`).join('');$('feedback').textContent='Choose an answer to check your understanding.';document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{$('feedback').textContent=b.dataset.answer===qs[qi][2]?'Correct. '+qs[qi][3]:'Not quite. Think about the definition and try again.'})}
+$('nextQuestion').onclick=()=>{qi=(qi+1)%qs.length;showQ()};
+torqueUpdate();rpmUpdate();updatePair();drawType('spur');compound();showQ();
+
+
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const canvas=document.getElementById('compound3d');
+if(canvas){
+ const scene=new THREE.Scene(); scene.background=new THREE.Color(0x172635);
+ const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(5.9,7.1,8.8);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.target.set(0,0,0);
+ scene.add(new THREE.HemisphereLight(0xdceeff,0x263544,2.0));
+ const key=new THREE.DirectionalLight(0xffffff,2.5); key.position.set(4,7,6); key.castShadow=true; scene.add(key);
+ const fill=new THREE.DirectionalLight(0x7fc8ff,1.1); fill.position.set(-5,2,-4); scene.add(fill);
+ const matTeal=new THREE.MeshStandardMaterial({color:0x16a6a6,metalness:.55,roughness:.3});
+ const matBlue=new THREE.MeshStandardMaterial({color:0x638fce,metalness:.55,roughness:.3});
+ const steel=new THREE.MeshStandardMaterial({color:0x9aabb8,metalness:.8,roughness:.25});
+ const dark=new THREE.MeshStandardMaterial({color:0x344958,metalness:.6,roughness:.35});
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,11),new THREE.MeshStandardMaterial({color:0x1b2c3b,roughness:.85}));
+ floor.rotation.x=-Math.PI/2; floor.position.y=-1.35; floor.receiveShadow=true; scene.add(floor);
+ const gearGroup=new THREE.Group(); scene.add(gearGroup);
+ function makeGear(teeth,module,depth,material){
+   const rp=teeth*module/2, root=rp-module*1.25, tip=rp+module;
+   const shape=new THREE.Shape(), steps=4;
+   for(let i=0;i<teeth;i++){
+     const a=i*Math.PI*2/teeth, da=Math.PI*2/teeth;
+     const pts=[[-da*.48,root],[-da*.31,root],[-da*.23,tip], [da*.23,tip],[da*.31,root],[da*.48,root]];
+     pts.forEach(([ang,r],j)=>{const x=Math.cos(a+ang)*r,y=Math.sin(a+ang)*r;if(i===0&&j===0)shape.moveTo(x,y);else shape.lineTo(x,y);});
+   }
+   shape.closePath();
+   const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:2});
+   geo.computeVertexNormals();
+   const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,depth+.16,32),steel);
+   hub.rotation.x=Math.PI/2;hub.position.z=depth/2;mesh.add(hub);
+   const bore=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,depth+.2,24),dark);
+   bore.rotation.x=Math.PI/2;bore.position.z=depth/2;mesh.add(bore);
+   mesh.userData={teeth};return mesh;
+ }
+ // Each gear pair occupies its own axial plane. B and C share x/y centre and shaft.
+ const A=makeGear(18,.08,.22,matTeal); A.position.set(-1.92,0,-.43); gearGroup.add(A);
+ const B=makeGear(30,.08,.22,matBlue); B.position.set(0,0,-.43); gearGroup.add(B);
+ const C=makeGear(14,.08,.22,matTeal); C.position.set(0,0,.25); gearGroup.add(C);
+ const D=makeGear(30,.08,.22,matBlue); D.position.set(1.76,0,.25); gearGroup.add(D);
+ // The common intermediate shaft physically passes through both B and C.
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,1.65,32),steel);
+ shaft.position.set(0,0,.02); shaft.castShadow=true;gearGroup.add(shaft);
+ // Input and output shafts extend outward from their respective gears.
+ function axle(x,z,len){const m=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,len,24),steel);m.position.set(x,0,z);m.castShadow=true;gearGroup.add(m);}
+ axle(-1.92,-.83,.8); axle(1.76,.69,.8);
+ // Bearing blocks beneath the intermediate shaft ends.
+ function bearing(x,z){const g=new THREE.Mesh(new THREE.BoxGeometry(.48,.22,.38),dark);g.position.set(x,-.78,z);g.castShadow=true;gearGroup.add(g);}
+ bearing(0,-.55);bearing(0,.62);
+ // Floating name tags in world space.
+ function label(text,x,y,z,color='#eaf4fb'){
+  const el=document.createElement('div');el.textContent=text;
+  Object.assign(el.style,{position:'absolute',color,background:'#0b1724cc',border:'1px solid #6f8798',borderRadius:'6px',padding:'4px 7px',font:'600 11px system-ui',whiteSpace:'nowrap',pointerEvents:'none',transform:'translate(-50%,-50%)'});
+  canvas.parentElement.appendChild(el);return {el,pos:new THREE.Vector3(x,y,z)};
+ }
+ const labels=[label('A · INPUT',-1.92,1.1,-.43),label('B · 30T',0,1.55,-.43),label('C · 14T',0,1.1,.25),label('D · OUTPUT',1.76,1.1,.25),label('B + C · COMMON SHAFT',0,-1.15,.05,'#9ee8df')];
+ const stage1=new THREE.Group(),stage2=new THREE.Group();
+ // visibility toggles gear pairs; common shaft remains visible to show the connection.
+ const stage1Parts=[A,B],stage2Parts=[C,D];
+ let running=true,show1=true,show2=true;
+ const play=document.getElementById('gear3dPlay'),reset=document.getElementById('gear3dReset');
+ const b1=document.getElementById('gear3dStage1'),b2=document.getElementById('gear3dStage2');
+ play.onclick=()=>{running=!running;play.textContent=running?'Pause rotation':'Play rotation';};
+ b1.onclick=()=>{show1=!show1;stage1Parts.forEach(m=>m.visible=show1);b1.classList.toggle('active',show1);};
+ b2.onclick=()=>{show2=!show2;stage2Parts.forEach(m=>m.visible=show2);b2.classList.toggle('active',show2);};
+ reset.onclick=()=>{camera.position.set(5.9,7.1,8.8);controls.target.set(0,0,0);controls.update();};
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(canvas);resize();
+ const clock=new THREE.Clock();
+ function animate(){
+   requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+   if(running){
+    const speed=1.05;
+    if(show1){A.rotation.z+=speed*dt;B.rotation.z-=speed*(18/30)*dt;}
+    if(show2){C.rotation.z-=speed*(18/30)*dt;D.rotation.z+=speed*(18/30)*(14/30)*dt;}
+   }
+   controls.update();renderer.render(scene,camera);
+   labels.forEach(l=>{const p=l.pos.clone().project(camera);l.el.style.left=((p.x*.5+.5)*canvas.clientWidth)+'px';l.el.style.top=((-p.y*.5+.5)*canvas.clientHeight)+'px';l.el.style.display=p.z<1?'block':'none';});
+ }
+ animate();
+}
+</script>
+</body></html>
